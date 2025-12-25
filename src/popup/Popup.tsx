@@ -1,21 +1,41 @@
 import { useEffect, useState } from 'react';
 import type { FieldForModel, Field } from '../types';
-import { userProfile } from '../config/userProfile';
+import { getUserProfile, type UserProfile } from '../services/storageService';
+import ProfileSetup from '../components/ProfileSetup';
 import { SEMANTIC_LABELS, semanticToProfileKey } from '../config/semanticMapping';
 import { semanticKeyFromLabel } from '../utils/labelMatcher';
 import { classifyUnknownFieldsWithGemini } from '../services/geminiService';
 import { fetchFieldsFromActiveTab, sendFillInstructions } from '../services/chromeService';
+import { SyncLoader } from 'react-spinners';
+import './Popup.css';
 
 export default function Popup() {
     const [fields, setFields] = useState<Field[] | null>(null);
+    const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+    const [showProfileSetup, setShowProfileSetup] = useState(false);
+    const [loading, setLoading] = useState(false);
+
+    async function loadUserProfile() {
+        setLoading(true);
+        console.log('Loading user profile...');
+        const profile = await getUserProfile();
+        console.log('Loaded profile:', profile);
+        setUserProfile(profile);
+        console.log('Loaded profile:', profile);
+        if (!profile) setShowProfileSetup(true);
+        setLoading(false);
+    }
 
     async function handleFetchFields() {
+        setLoading(true);
         const fetchedFields = await fetchFieldsFromActiveTab();
         setFields(fetchedFields);
+        setLoading(false);
     }
 
     async function autofillFromProfile() {
-        if (!fields) return;
+        setLoading(true);
+        if (!fields || !userProfile) return;
 
         // 1) Rule-based mapping
         const fillInstructions: { xpath: string; value: string }[] = [];
@@ -27,21 +47,15 @@ export default function Popup() {
             const semanticLabel = semanticKeyFromLabel(f.label);
             if (semanticLabel) {
                 const profileKey = semanticToProfileKey[semanticLabel];
-                if (profileKey) {
-                    const value = userProfile[profileKey];
-                    if (value != null) {
-                        fillInstructions.push({ xpath: f.xpath, value: String(value) });
-                        return;
-                    }
+                if (profileKey && userProfile[profileKey]) {
+                    fillInstructions.push({ xpath: f.xpath, value: String(userProfile[profileKey]) });
+                    return;
                 }
             }
 
             unknownFieldsForModel.push({
-                index,
-                label: f.label,
-                placeholder: f.placeholder,
-                type: f.type,
-                surroundingText: f.surroundingText
+                index, label: f.label, placeholder: f.placeholder,
+                type: f.type, surroundingText: f.surroundingText
             });
         });
 
@@ -57,52 +71,70 @@ export default function Popup() {
             modelResults.forEach((r) => {
                 if (r.confidence >= 0.6 && SEMANTIC_LABELS.includes(r.semantic)) {
                     const profileKey = semanticToProfileKey[r.semantic];
-                    if (!profileKey) return;
-
-                    const value = userProfile[profileKey];
-                    if (value == null) return;
-
-                    const originalField = fields[r.index];
-                    if (!originalField?.xpath) return;
-
-                    fillInstructions.push({
-                        xpath: originalField.xpath,
-                        value: String(value)
-                    });
+                    if (profileKey && userProfile[profileKey]) {
+                        const originalField = fields[r.index];
+                        if (originalField?.xpath) {
+                            fillInstructions.push({
+                                xpath: originalField.xpath,
+                                value: String(userProfile[profileKey])
+                            });
+                        }
+                    }
                 }
             });
-            console.log(`fillInstructions (after AI):`, fillInstructions);
         } catch (e) {
             console.error('AI classification failed:', e);
         }
 
-        // 3) Send fill instructions
         await sendFillInstructions(fillInstructions);
+        setLoading(false);
     }
 
     useEffect(() => {
         handleFetchFields();
+        loadUserProfile();
     }, []);
 
+    if (showProfileSetup) {
+        return <ProfileSetup onProfileSaved={() => { setShowProfileSetup(false); loadUserProfile(); }} />;
+    }
+
     return (
-        <div style={{ padding: 12, width: 400 }}>
-            <h3>Autofill AI — Fields on this page</h3>
-            {!fields && <div>Loading...</div>}
+        <div className="popup-container">
+            <h3>Autofill AI</h3>
+            {userProfile && (
+                <div className="profile-info">
+                    Profile: {userProfile.firstName} {userProfile.lastName}
+                    <button onClick={() => setShowProfileSetup(true)} className="edit-button">Edit</button>
+                </div>
+            )}
+
+            {/* {!fields && <div>Loading...</div>} */}
             {fields && (
-                <div style={{ maxHeight: 400, overflow: 'auto' }}>
+                <div className="fields-container">
                     {fields.map((f, i) => (
-                        <div key={i} style={{ marginBottom: 8, borderBottom: '1px solid #eee', paddingBottom: 6 }}>
+                        <div key={i} className="field-item">
                             <div><strong>Label:</strong> {f.label || '-'}</div>
-                            <div><strong>Placeholder:</strong> {f.placeholder || '-'}</div>
                             <div><strong>Type:</strong> {f.type || '-'}</div>
-                            <div style={{ fontSize: 12, color: '#444' }}><strong>Surrounding:</strong> {f.surroundingText?.slice(0, 120) || '-'}</div>
                         </div>
                     ))}
                 </div>
             )}
-            <div style={{ marginTop: 10 }}>
-                <button onClick={handleFetchFields}>Refresh</button>
-                <button onClick={autofillFromProfile}>Autofill from profile</button>
+
+            <div className="actions-container">
+                <div className="button-container">
+                    <button onClick={handleFetchFields}><span className='btn-text'>Refresh</span></button>
+                    <button onClick={autofillFromProfile} disabled={!userProfile}><span className='btn-text'>Autofill</span></button>
+                </div>
+                <div className="loader-container">
+                    <SyncLoader
+                        color="#B9E1FF"
+                        loading={loading}
+                        margin={2}
+                        size={8}
+                        speedMultiplier={1}
+                    />
+                </div>
             </div>
         </div>
     );
