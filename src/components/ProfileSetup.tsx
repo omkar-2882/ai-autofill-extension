@@ -35,7 +35,7 @@ export default function ProfileSetup({ onProfileSaved }: ProfileSetupProps) {
 
     return (
         <div className="profile-setup">
-            <h3>Setup Your Profile</h3>
+            <h2>Setup Your Profile</h2>
 
             <div className="fields-container">
 

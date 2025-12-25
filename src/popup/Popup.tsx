@@ -91,6 +91,7 @@ export default function Popup() {
     }
 
     useEffect(() => {
+        setUserProfile({...userProfile, firstName: "Omkar", lastName: "Shinde"} as any);   
         handleFetchFields();
         loadUserProfile();
     }, []);
@@ -99,12 +100,13 @@ export default function Popup() {
         return <ProfileSetup onProfileSaved={() => { setShowProfileSetup(false); loadUserProfile(); }} />;
     }
 
+
     return (
         <div className="popup-container">
-            <h3>Autofill AI</h3>
+            <h2>Autofill AI</h2>
             {userProfile && (
                 <div className="profile-info">
-                    Profile: {userProfile.firstName} {userProfile.lastName}
+                    <span className='profile-info-text'>Profile: <span className='profile-username'>{userProfile.firstName} {userProfile.lastName}</span> </span>
                     <button onClick={() => setShowProfileSetup(true)} className="edit-button">Edit</button>
                 </div>
             )}

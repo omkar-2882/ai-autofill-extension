@@ -6,31 +6,49 @@
     font-family: Arial, sans-serif;
 }
 
-.popup-container h3 {
+.popup-container h2 {
     color: #FFD7B2;
-    margin-top: 0;
+    margin-bottom: 20px;
 }
 
 .profile-info {
     margin-bottom: 10px;
     font-size: 12px;
-    color: #B9E1FF;
+    color: #FFD7B2;
 }
+
+.profile-info-text {
+    margin-right: 8px;
+    font-size: medium;
+    font-weight: bold;
+}
+
+.profile-username {
+    background-color: #283C4A;
+    padding: 8px 15px;
+    border-radius: 50px;
+    font-size: small;
+}
+
 
 .edit-button {
     margin-left: 8px;
-    font-size: 10px;
     background-color: #FFD7B2;
     color: #1A2A36;
-    border: 1px solid #B9E1FF;
-    padding: 4px 8px;
-    border-radius: 4px;
+    border: 1px solid transparent;
+    padding: 5px 13px;
+    border-radius: 5px;
     cursor: pointer;
+    outline: none;
+    font-weight: bold;
+    transition-duration: .2s;
+    transition-property: all;
+    transition-timing-function: ease-in-out;
+
 }
 
 .edit-button:hover {
-    background-color: #B9E1FF;
-    color: #1A2A36;
+    opacity: 0.7;
 }
 
 .fields-container {
@@ -88,8 +106,6 @@
 }
 
 .button-container button:hover:not(:disabled) {
-    /* background-color: #B9E1FF; */
-    /* color: #1A2A36; */
     opacity: 0.7;
     transition-duration: .2s;
     transition-property: all;
