@@ -91,8 +91,19 @@ export default function Popup() {
     }
 
     useEffect(() => {
-        setUserProfile({...userProfile, firstName: "Omkar", lastName: "Shinde"} as any);   
-        handleFetchFields();
+        // setFields([
+        //     { label: "First Name", type: "text", xpath: "//input[@name='firstName']", placeholder: "Enter first name" },
+        //     { label: "Last Name", type: "text", xpath: "//input[@name='lastName']", placeholder: "Enter last name" },
+        //     { label: "Email Address", type: "email", xpath: "//input[@name='email']", placeholder: "your@email.com" },
+        //     { label: "Phone Number", type: "tel", xpath: "//input[@name='phone']", placeholder: "(555) 123-4567" },
+        //     { label: "Company", type: "text", xpath: "//input[@name='company']", placeholder: "Company name" },
+        //     { label: "Job Title", type: "text", xpath: "//input[@name='jobTitle']", placeholder: "Your position" },
+        //     { label: "Address", type: "text", xpath: "//input[@name='address']", placeholder: "Street address" },
+        //     { label: "City", type: "text", xpath: "//input[@name='city']", placeholder: "City name" }
+        // ]);
+
+        // setUserProfile({ ...userProfile, firstName: "Omkar", lastName: "Shinde" } as any);
+        // handleFetchFields();
         loadUserProfile();
     }, []);
 
@@ -103,15 +114,25 @@ export default function Popup() {
 
     return (
         <div className="popup-container">
-            <h2>Autofill AI</h2>
+            <h1 className='heading-text'>QuickFill AI</h1>
             {userProfile && (
                 <div className="profile-info">
                     <span className='profile-info-text'>Profile: <span className='profile-username'>{userProfile.firstName} {userProfile.lastName}</span> </span>
                     <button onClick={() => setShowProfileSetup(true)} className="edit-button">Edit</button>
                 </div>
             )}
+            <h2 className='sub-heading-text'>Detected Fields</h2>
 
             {/* {!fields && <div>Loading...</div>} */}
+
+            {!fields && (
+                <div className="no-fields-info">
+                    <p className='no-fields-text'>No fields detected yet.</p>
+                    <p className='no-fields-text'>Click "Detect Fields" to scan the active tab.</p>
+                </div>
+            )
+            }
+
             {fields && (
                 <div className="fields-container">
                     {fields.map((f, i) => (
@@ -123,19 +144,21 @@ export default function Popup() {
                 </div>
             )}
 
+            <div className="loader-container">
+                <SyncLoader
+                    color="#B9E1FF"
+                    loading={loading}
+                    margin={2}
+                    size={8}
+                    speedMultiplier={1}
+                />
+            </div>
+
+
             <div className="actions-container">
                 <div className="button-container">
-                    <button onClick={handleFetchFields}><span className='btn-text'>Refresh</span></button>
+                    <button onClick={handleFetchFields}><span className='btn-text'>Detect Fields</span></button>
                     <button onClick={autofillFromProfile} disabled={!userProfile}><span className='btn-text'>Autofill</span></button>
-                </div>
-                <div className="loader-container">
-                    <SyncLoader
-                        color="#B9E1FF"
-                        loading={loading}
-                        margin={2}
-                        size={8}
-                        speedMultiplier={1}
-                    />
                 </div>
             </div>
         </div>

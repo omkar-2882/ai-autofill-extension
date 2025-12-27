@@ -38,7 +38,8 @@ export default function ProfileSetup({ onProfileSaved }: ProfileSetupProps) {
 
     return (
         <div className="profile-setup">
-            <h2>Setup Your Profile</h2>
+            <h1 className='heading-text'>QuickFill AI</h1>
+            <h2 className='sub-heading-text'>Setup Your Profile</h2>
 
             <div className="fields-container">
 
