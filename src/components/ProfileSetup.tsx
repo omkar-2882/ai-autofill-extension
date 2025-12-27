@@ -15,7 +15,10 @@ export default function ProfileSetup({ onProfileSaved }: ProfileSetupProps) {
         creditCardNumber: '', cardCvv: '', cardUserName: '', cardExpiryMonth: '',
         cardExpiryYear: '', cardIssuingBank: '', cardCustomerServicePhone: '',
         sex: '', ssn: '', driverLicense: '', income: '', age: '', dateOfBirthMonth: '',
-        dateOfBirthDay: '', dateOfBirthYear: '', birthPlace: '', customMessage: '', comments: ''
+        dateOfBirthDay: '', dateOfBirthYear: '', birthPlace: '',
+        linkedinUrl: '', portfolioUrl: '', githubUrl: '', resumeUrl: '',
+        currentSalary: '', expectedSalary: '', yearsExperience: '', noticePeriod: '',
+        currentLocation: '', preferredLocation: '', customMessage: '', comments: ''
     });
 
     useEffect(() => {
@@ -217,6 +220,57 @@ export default function ProfileSetup({ onProfileSaved }: ProfileSetupProps) {
                 <div className="field-group">
                     <label>Birth Place:</label>
                     <input value={profile.birthPlace} onChange={e => updateField('birthPlace', e.target.value)} />
+                </div>
+
+                {/* Resume/Job Related Fields */}
+                <div className="field-group">
+                    <label>LinkedIn URL:</label>
+                    <input value={profile.linkedinUrl} onChange={e => updateField('linkedinUrl', e.target.value)} placeholder="https://linkedin.com/in/yourprofile" />
+                </div>
+
+                <div className="field-group">
+                    <label>Portfolio URL:</label>
+                    <input value={profile.portfolioUrl} onChange={e => updateField('portfolioUrl', e.target.value)} placeholder="https://yourportfolio.com" />
+                </div>
+
+                <div className="field-group">
+                    <label>GitHub URL:</label>
+                    <input value={profile.githubUrl} onChange={e => updateField('githubUrl', e.target.value)} placeholder="https://github.com/yourusername" />
+                </div>
+
+                <div className="field-group">
+                    <label>Resume URL:</label>
+                    <input value={profile.resumeUrl} onChange={e => updateField('resumeUrl', e.target.value)} placeholder="https://drive.google.com/your-resume" />
+                </div>
+
+                <div className="field-group">
+                    <label>Current Salary:</label>
+                    <input value={profile.currentSalary} onChange={e => updateField('currentSalary', e.target.value)} placeholder="e.g., 50000" />
+                </div>
+
+                <div className="field-group">
+                    <label>Expected Salary:</label>
+                    <input value={profile.expectedSalary} onChange={e => updateField('expectedSalary', e.target.value)} placeholder="e.g., 60000" />
+                </div>
+
+                <div className="field-group">
+                    <label>Years of Experience:</label>
+                    <input value={profile.yearsExperience} onChange={e => updateField('yearsExperience', e.target.value)} placeholder="e.g., 3" />
+                </div>
+
+                <div className="field-group">
+                    <label>Notice Period (days):</label>
+                    <input value={profile.noticePeriod} onChange={e => updateField('noticePeriod', e.target.value)} placeholder="e.g., 30" />
+                </div>
+
+                <div className="field-group">
+                    <label>Current Location:</label>
+                    <input value={profile.currentLocation} onChange={e => updateField('currentLocation', e.target.value)} placeholder="e.g., New York, NY" />
+                </div>
+
+                <div className="field-group">
+                    <label>Preferred Location:</label>
+                    <input value={profile.preferredLocation} onChange={e => updateField('preferredLocation', e.target.value)} placeholder="e.g., San Francisco, CA" />
                 </div>
 
                 {/* <div className="field-group">

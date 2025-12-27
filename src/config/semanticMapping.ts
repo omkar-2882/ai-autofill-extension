@@ -11,6 +11,8 @@ export const SEMANTIC_LABELS: SemanticLabel[] = [
     'card_expiry_month', 'card_expiry_year', 'card_issuing_bank', 'card_customer_service_phone',
     'sex', 'ssn', 'driver_license', 'income', 'age',
     'date_of_birth_month', 'date_of_birth_day', 'date_of_birth_year', 'birth_place',
+    'linkedin_url', 'portfolio_url', 'github_url', 'resume_url', 'current_salary', 'expected_salary',
+    'years_experience', 'notice_period', 'current_location', 'preferred_location',
     'custom_message', 'comments', 'other'
 ];
 
@@ -53,6 +55,16 @@ export const semanticToProfileKey: Record<SemanticLabel, keyof typeof userProfil
     date_of_birth_day: 'dateOfBirthDay',
     date_of_birth_year: 'dateOfBirthYear',
     birth_place: 'birthPlace',
+    linkedin_url: 'linkedinUrl',
+    portfolio_url: 'portfolioUrl',
+    github_url: 'githubUrl',
+    resume_url: 'resumeUrl',
+    current_salary: 'currentSalary',
+    expected_salary: 'expectedSalary',
+    years_experience: 'yearsExperience',
+    notice_period: 'noticePeriod',
+    current_location: 'currentLocation',
+    preferred_location: 'preferredLocation',
     custom_message: 'customMessage',
     comments: 'comments',
     other: undefined

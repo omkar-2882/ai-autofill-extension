@@ -37,6 +37,17 @@ export type UserProfile = {
     dateOfBirthDay: string;
     dateOfBirthYear: string;
     birthPlace: string;
+    // Resume/Job related fields
+    linkedinUrl: string;
+    portfolioUrl: string;
+    githubUrl: string;
+    resumeUrl: string;
+    currentSalary: string;
+    expectedSalary: string;
+    yearsExperience: string;
+    noticePeriod: string;
+    currentLocation: string;
+    preferredLocation: string;
     customMessage: string;
     comments: string;
 };
