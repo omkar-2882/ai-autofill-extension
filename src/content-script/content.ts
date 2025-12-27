@@ -41,7 +41,90 @@ function xpathForElement(el: Element) {
 function getLabelForInput(
     input: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
 ): string {
-    // 1) Bootstrap/form layouts: look for label in same form group (prioritize this for broken HTML)
+    console.log('=== Processing input:', input);
+    
+    // 1) Look in the closest li (application-question)
+    const listItem = input.closest('li');
+    console.log('Found li container:', listItem);
+    
+    if (listItem) {
+        // First priority: Look for .application-label specifically
+        const appLabel = listItem.querySelector('.application-label');
+        if (appLabel && appLabel.textContent) {
+            const text = appLabel.textContent.replace(/\s+/g, ' ').trim().replace(/[✱*]+$/, '').trim();
+            console.log('Found application-label:', text);
+            if (text && text.length > 2 && text.length < 100) {
+                console.log('Returning application-label:', text);
+                return text;
+            }
+        }
+        
+        // Second priority: Look for any div with class containing 'text' but exclude long text
+        const textDivs = Array.from(listItem.querySelectorAll('div'));
+        console.log('Found divs in li:', textDivs.length);
+        
+        for (const div of textDivs) {
+            const className = div.className || '';
+            console.log('Checking div with class:', className, 'content:', div.textContent);
+            
+            if (className.includes('text') && div.textContent) {
+                const text = div.textContent.replace(/\s+/g, ' ').trim().replace(/[✱*]+$/, '').trim();
+                console.log('Found potential label:', text);
+                
+                // Exclude very long text and common placeholder text
+                if (text && text !== 'Type your response' && text.length > 2 && text.length < 100 && !text.includes('No location found') && !text.includes('Loading')) {
+                    console.log('Returning label:', text);
+                    return text;
+                }
+            }
+        }
+    }
+
+    // 2) Generic label search in parent containers
+    const parentContainer = input.closest('li, div, section, fieldset, .form-group, .field, .question');
+    console.log('Parent container for label search:', parentContainer);
+    if (parentContainer) {
+        // First try specific selectors
+        const labelSelectors = [
+            '.application-label .text', // specific for application forms
+            '.text', // for application forms
+            'label',
+            '.label',
+            '.field-label',
+            '.form-label',
+            '.question-text'
+        ];
+        
+        for (const selector of labelSelectors) {
+            const labelEl = parentContainer.querySelector(selector);
+            // console.log(`Trying selector '${selector}':`, labelEl);
+            if (labelEl && labelEl.textContent && labelEl !== input) {
+                const text = labelEl.textContent.replace(/\s+/g, ' ').trim().replace(/[✱*]+$/, '').trim();
+                console.log(`Found text: '${text}'`);
+                if (text && text !== (input as any).placeholder) {
+                    return text;
+                }
+            }
+        }
+        
+        // Then search for any element with class containing "label"
+        const allElements = Array.from(parentContainer.querySelectorAll('*'));
+        for (const element of allElements) {
+            const className = element.className;
+            if (typeof className === 'string' && className.toLowerCase().includes('label')) {
+                console.log(`Found element with label class: ${className}`, element);
+                if (element.textContent && element !== input) {
+                    const text = element.textContent.replace(/\s+/g, ' ').trim().replace(/[✱*]+$/, '').trim();
+                    console.log(`Found label text: '${text}'`);
+                    if (text && text !== (input as any).placeholder && text.length > 0 && text.length < 200) {
+                        return text;
+                    }
+                }
+            }
+        }
+    }
+
+    // 3) Bootstrap/form layouts: look for label in same form group (prioritize this for broken HTML)
     const formGroup = input.closest('.form-group, .row');
     if (formGroup) {
         const label = formGroup.querySelector('label');
@@ -50,7 +133,7 @@ function getLabelForInput(
         }
     }
 
-    // 2) Direct label association by ID (only if unique)
+    // 4) Direct label association by ID (only if unique)
     const id = input.id;
     if (id) {
         // Check if this ID is unique before using it
@@ -63,7 +146,7 @@ function getLabelForInput(
         }
     }
 
-    // 3) Native label association using input.labels API
+    // 5) Native label association using input.labels API
     const anyInput = input as any;
     if ('labels' in anyInput && anyInput.labels && anyInput.labels.length > 0) {
         const texts = Array.from(anyInput.labels as NodeListOf<HTMLLabelElement>)
@@ -72,13 +155,13 @@ function getLabelForInput(
         if (texts.length) return texts.join(' ');
     }
 
-    // 4) Parent label wrapper
+    // 6) Parent label wrapper
     const parentLabel = input.closest('label');
     if (parentLabel && parentLabel.textContent) {
         return parentLabel.textContent.replace(/\s+/g, ' ').trim();
     }
 
-    // 5) aria-label or aria-labelledby
+    // 7) aria-label or aria-labelledby
     const ariaLabel = (input.getAttribute('aria-label') || '').trim();
     if (ariaLabel) return ariaLabel;
 
@@ -88,12 +171,13 @@ function getLabelForInput(
         if (labEl && labEl.textContent) return labEl.textContent.replace(/\s+/g, ' ').trim();
     }
 
-    // 6) Placeholder as label
+    // 8) Placeholder as label (LAST RESORT)
+    console.log('Falling back to placeholder:', (input as any).placeholder);
     if ('placeholder' in input && input.placeholder) {
         return input.placeholder.trim();
     }
 
-    // 7) Table-style layouts: label is usually in previous <td>
+    // 9) Table-style layouts: label is usually in previous <td>
     const parentTd = input.closest('td');
     if (parentTd) {
         const labelCell = parentTd.previousElementSibling as HTMLElement | null;
@@ -102,7 +186,7 @@ function getLabelForInput(
         }
     }
 
-    // 8) Previous sibling of parent (for some wrapped layouts)
+    // 10) Previous sibling of parent (for some wrapped layouts)
     const parent = input.parentElement;
     if (parent) {
         const prev = parent.previousElementSibling as HTMLElement | null;
@@ -111,7 +195,7 @@ function getLabelForInput(
         }
     }
 
-    // 9) Fallback: previous sibling of the input itself
+    // 11) Fallback: previous sibling of the input itself
     const prevSibling = input.previousElementSibling as HTMLElement | null;
     if (prevSibling && prevSibling.innerText.trim()) {
         return prevSibling.innerText.replace(/\s+/g, ' ').trim();

@@ -55,9 +55,6 @@
     max-height: 300px;
     overflow: auto;
     scrollbar-width: 0px;
-    background-color: #1A2A36;
-    border: 1px solid #B9E1FF;
-    padding: 8px;
     border-radius: 4px;
     width: 100%;
 }
