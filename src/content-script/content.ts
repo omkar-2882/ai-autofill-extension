@@ -38,93 +38,95 @@ function xpathForElement(el: Element) {
     return '/' + parts.join('/');
 }
 
+function cleanLabelText(text: string): string {
+    if (!text) return '';
+
+    return text
+        .replace(/\s+/g, ' ')  // normalize whitespace
+        .trim()
+        .replace(/[✱*]+$/, '')  // remove asterisks at end
+        .replace(/[✱*]+\s*$/, '')  // remove asterisks with spaces at end
+        .split(/\s+(No location found|Loading|Type your response|Enter|Select)/)[0]  // split at common noise
+        .trim();
+}
+
 function getLabelForInput(
     input: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
 ): string {
-    console.log('=== Processing input:', input);
-    
-    // 1) Look in the closest li (application-question)
-    const listItem = input.closest('li');
-    console.log('Found li container:', listItem);
-    
-    if (listItem) {
-        // First priority: Look for .application-label specifically
-        const appLabel = listItem.querySelector('.application-label');
-        if (appLabel && appLabel.textContent) {
-            const text = appLabel.textContent.replace(/\s+/g, ' ').trim().replace(/[✱*]+$/, '').trim();
-            console.log('Found application-label:', text);
-            if (text && text.length > 2 && text.length < 100) {
-                console.log('Returning application-label:', text);
-                return text;
-            }
-        }
-        
-        // Second priority: Look for any div with class containing 'text' but exclude long text
-        const textDivs = Array.from(listItem.querySelectorAll('div'));
-        console.log('Found divs in li:', textDivs.length);
-        
-        for (const div of textDivs) {
-            const className = div.className || '';
-            console.log('Checking div with class:', className, 'content:', div.textContent);
-            
-            if (className.includes('text') && div.textContent) {
-                const text = div.textContent.replace(/\s+/g, ' ').trim().replace(/[✱*]+$/, '').trim();
-                console.log('Found potential label:', text);
-                
-                // Exclude very long text and common placeholder text
-                if (text && text !== 'Type your response' && text.length > 2 && text.length < 100 && !text.includes('No location found') && !text.includes('Loading')) {
-                    console.log('Returning label:', text);
-                    return text;
-                }
+    // 1) Standard label associations (most reliable)
+    const id = input.id;
+    if (id) {
+        const elementsWithSameId = document.querySelectorAll(`#${id}`);
+        if (elementsWithSameId.length === 1) {
+            const lab = document.querySelector(`label[for="${id}"]`);
+            if (lab && lab.textContent) {
+                const cleaned = cleanLabelText(lab.textContent);
+                if (cleaned && cleaned.length > 2) return cleaned;
             }
         }
     }
 
-    // 2) Generic label search in parent containers
-    const parentContainer = input.closest('li, div, section, fieldset, .form-group, .field, .question');
-    console.log('Parent container for label search:', parentContainer);
-    if (parentContainer) {
-        // First try specific selectors
-        const labelSelectors = [
-            '.application-label .text', // specific for application forms
-            '.text', // for application forms
-            'label',
-            '.label',
-            '.field-label',
-            '.form-label',
-            '.question-text'
-        ];
-        
-        for (const selector of labelSelectors) {
-            const labelEl = parentContainer.querySelector(selector);
-            // console.log(`Trying selector '${selector}':`, labelEl);
-            if (labelEl && labelEl.textContent && labelEl !== input) {
-                const text = labelEl.textContent.replace(/\s+/g, ' ').trim().replace(/[✱*]+$/, '').trim();
-                console.log(`Found text: '${text}'`);
-                if (text && text !== (input as any).placeholder) {
-                    return text;
-                }
+    // 2) Native label association
+    const anyInput = input as any;
+    if ('labels' in anyInput && anyInput.labels && anyInput.labels.length > 0) {
+        const texts = Array.from(anyInput.labels as NodeListOf<HTMLLabelElement>)
+            .map((l: HTMLLabelElement) => cleanLabelText(l.textContent || ''))
+            .filter(t => t && t.length > 2);
+        if (texts.length) return texts.join(' ');
+    }
+
+    // 3) Parent label wrapper - but extract only the label part
+    const parentLabel = input.closest('label');
+    if (parentLabel && parentLabel.textContent) {
+        // First try to find a specific label element within the parent
+        const specificLabel = parentLabel.querySelector('.application-label, .label, [class*="label"]');
+        if (specificLabel && specificLabel.textContent) {
+            const cleaned = cleanLabelText(specificLabel.textContent);
+            if (cleaned && cleaned.length > 2 && cleaned.length < 100) {
+                return cleaned;
             }
         }
-        
-        // Then search for any element with class containing "label"
-        const allElements = Array.from(parentContainer.querySelectorAll('*'));
-        for (const element of allElements) {
-            const className = element.className;
-            if (typeof className === 'string' && className.toLowerCase().includes('label')) {
-                console.log(`Found element with label class: ${className}`, element);
-                if (element.textContent && element !== input) {
-                    const text = element.textContent.replace(/\s+/g, ' ').trim().replace(/[✱*]+$/, '').trim();
-                    console.log(`Found label text: '${text}'`);
-                    if (text && text !== (input as any).placeholder && text.length > 0 && text.length < 200) {
-                        return text;
-                    }
-                }
+
+        // Fallback to full parent text, but clean it up
+        const cleaned = cleanLabelText(parentLabel.textContent);
+        if (cleaned && cleaned.length > 2 && cleaned.length < 100) {
+            return cleaned;
+        }
+    }
+
+    // 4) aria-label or aria-labelledby
+    const ariaLabel = cleanLabelText(input.getAttribute('aria-label') || '');
+    if (ariaLabel) return ariaLabel;
+
+    const ariaLabelledBy = input.getAttribute('aria-labelledby');
+    if (ariaLabelledBy) {
+        const labEl = document.getElementById(ariaLabelledBy);
+        if (labEl && labEl.textContent) {
+            const cleaned = cleanLabelText(labEl.textContent);
+            if (cleaned) return cleaned;
+        }
+    }
+
+    // 5) Generic container-based search (works for most forms)
+    const container = input.closest('li, div, fieldset, .form-group, .field, .question, tr');
+    if (container) {
+        // Look for elements that likely contain labels
+        const labelCandidates = Array.from(container.querySelectorAll('label, .label, [class*="label"], .text, [class*="text"]'));
+
+        for (const candidate of labelCandidates) {
+            if (candidate === input || candidate.contains(input)) continue;
+
+            const cleaned = cleanLabelText(candidate.textContent || '');
+            if (cleaned &&
+                cleaned.length > 2 &&
+                cleaned.length < 150 &&
+                cleaned !== (input as any).placeholder) {
+                return cleaned;
             }
         }
     }
 
-    // 3) Bootstrap/form layouts: look for label in same form group (prioritize this for broken HTML)
+    // 6) Bootstrap/form layouts
     const formGroup = input.closest('.form-group, .row');
     if (formGroup) {
         const label = formGroup.querySelector('label');
@@ -133,51 +135,7 @@ function getLabelForInput(
         }
     }
 
-    // 4) Direct label association by ID (only if unique)
-    const id = input.id;
-    if (id) {
-        // Check if this ID is unique before using it
-        const elementsWithSameId = document.querySelectorAll(`#${id}`);
-        if (elementsWithSameId.length === 1) {
-            const lab = document.querySelector(`label[for="${id}"]`);
-            if (lab && lab.textContent) {
-                return lab.textContent.replace(/\s+/g, ' ').trim();
-            }
-        }
-    }
-
-    // 5) Native label association using input.labels API
-    const anyInput = input as any;
-    if ('labels' in anyInput && anyInput.labels && anyInput.labels.length > 0) {
-        const texts = Array.from(anyInput.labels as NodeListOf<HTMLLabelElement>)
-            .map((l: HTMLLabelElement) => l.textContent?.replace(/\s+/g, ' ').trim() || '')
-            .filter(Boolean);
-        if (texts.length) return texts.join(' ');
-    }
-
-    // 6) Parent label wrapper
-    const parentLabel = input.closest('label');
-    if (parentLabel && parentLabel.textContent) {
-        return parentLabel.textContent.replace(/\s+/g, ' ').trim();
-    }
-
-    // 7) aria-label or aria-labelledby
-    const ariaLabel = (input.getAttribute('aria-label') || '').trim();
-    if (ariaLabel) return ariaLabel;
-
-    const ariaLabelledBy = input.getAttribute('aria-labelledby');
-    if (ariaLabelledBy) {
-        const labEl = document.getElementById(ariaLabelledBy);
-        if (labEl && labEl.textContent) return labEl.textContent.replace(/\s+/g, ' ').trim();
-    }
-
-    // 8) Placeholder as label (LAST RESORT)
-    console.log('Falling back to placeholder:', (input as any).placeholder);
-    if ('placeholder' in input && input.placeholder) {
-        return input.placeholder.trim();
-    }
-
-    // 9) Table-style layouts: label is usually in previous <td>
+    // 7) Table-style layouts
     const parentTd = input.closest('td');
     if (parentTd) {
         const labelCell = parentTd.previousElementSibling as HTMLElement | null;
@@ -186,7 +144,7 @@ function getLabelForInput(
         }
     }
 
-    // 10) Previous sibling of parent (for some wrapped layouts)
+    // 8) Previous sibling patterns
     const parent = input.parentElement;
     if (parent) {
         const prev = parent.previousElementSibling as HTMLElement | null;
@@ -195,10 +153,14 @@ function getLabelForInput(
         }
     }
 
-    // 11) Fallback: previous sibling of the input itself
     const prevSibling = input.previousElementSibling as HTMLElement | null;
     if (prevSibling && prevSibling.innerText.trim()) {
         return prevSibling.innerText.replace(/\s+/g, ' ').trim();
+    }
+
+    // 9) Placeholder as last resort
+    if ('placeholder' in input && input.placeholder) {
+        return input.placeholder.trim();
     }
 
     return '';
@@ -230,7 +192,7 @@ function extractFields(): Field[] {
         fields.push({
             name: (el as HTMLInputElement).name || undefined,
             id: el.id || undefined,
-            label: label || undefined,
+            label: label ? cleanLabelText(label) : undefined,
             placeholder: placeholder || undefined,
             type,
             xpath: xpathForElement(el),
@@ -287,9 +249,9 @@ function fillSelect(select: HTMLSelectElement, desiredValue: string): boolean {
 function fillByXPath(xpath: string, value: string): boolean {
     const el = getElementByXPath(xpath);
     if (!el) return false;
-    
+
     console.log(`Filling element ${el.nodeName} at XPath: ${xpath} with value: "${value}"`);
-    
+
     if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
         console.log(`${el.name}: HTMLInputElement/HTMLTextAreaElement - Filling value: "${value}"`);
         el.focus();
