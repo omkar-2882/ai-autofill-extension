@@ -24,7 +24,7 @@ export function semanticKeyFromLabel(label: string | undefined): SemanticLabel |
     if (l === 'zip') return 'zip';
     if (l === 'home phone') return 'home_phone';
     if (l === 'work telephone') return 'work_phone';
-    if (l === 'cell phone' || l === 'phone number') return 'cell_phone';
+    if (l === 'cell phone' || l === 'phone number' || l.includes('phone')) return 'cell_phone';
     if (l === 'fax') return 'fax';
     if (l === 'e-mail' || l === 'email') return 'email';
     if (l === 'web site') return 'website';
@@ -42,6 +42,9 @@ export function semanticKeyFromLabel(label: string | undefined): SemanticLabel |
     if (l.includes('driver license')) return 'driver_license';
     if (l.includes('income')) return 'income';
     if (l === 'age') return 'age';
+    if (l.includes('date of birth - month') || (l.includes('date of birth') && l.includes('month'))) return 'date_of_birth_month';
+    if (l.includes('date of birth - day') || (l.includes('date of birth') && l.includes('day'))) return 'date_of_birth_day';
+    if (l.includes('date of birth - year') || (l.includes('date of birth') && l.includes('year'))) return 'date_of_birth_year';
     if (l.includes('date of birth')) return 'date_of_birth_month';
     if (l.includes('birth place')) return 'birth_place';
     if (l.includes('custom message')) return 'custom_message';

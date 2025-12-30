@@ -50,6 +50,28 @@ function cleanLabelText(text: string): string {
         .trim();
 }
 
+function getDateComponentType(select: HTMLSelectElement): string {
+    const firstOption = select.options[1]?.text || select.options[0]?.text || '';
+    const secondOption = select.options[2]?.text || '';
+    const name = select.name?.toLowerCase() || '';
+    
+    // Check option content patterns
+    if (firstOption.match(/jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|month/i)) return 'Month';
+    if (firstOption.match(/^\d{4}$/) || firstOption.match(/year/i) || name.includes('year') || name.includes('yy')) return 'Year';
+    
+    // Check for numeric months (1-12 range)
+    const firstNum = parseInt(firstOption);
+    const secondNum = parseInt(secondOption);
+    if (!isNaN(firstNum) && firstNum >= 1 && firstNum <= 12 && 
+        (!isNaN(secondNum) && secondNum >= 1 && secondNum <= 12) && select.options.length <= 13) {
+        return 'Month';
+    }
+    
+    if (firstOption.match(/^\d{1,2}$/) || firstOption.match(/day/i) || name.includes('day') || name.includes('dd')) return 'Day';
+    
+    return '';
+}
+
 function getLabelForInput(
     input: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
 ): string {
@@ -177,12 +199,21 @@ function extractFields(): Field[] {
         const type = (el as HTMLInputElement).type || el.tagName.toLowerCase();
 
         // 🚫 skip hidden/button/submit fields
-        if (type === 'hidden' || type === 'button' || type === 'submit' || type === 'reset') {
+        if (type === 'hidden' || type === 'button' || type === 'submit' || type === 'reset' || type === 'image' || type === 'file' || type === 'checkbox' || type === 'radio') {
             return;
         }
 
         const label = getLabelForInput(el);
         const placeholder = (el as any).placeholder || '';
+        
+        // Enhanced label for date components
+        let enhancedLabel = label;
+        if (el.tagName === 'SELECT' && label) {
+            const dateComponent = getDateComponentType(el as HTMLSelectElement);
+            if (dateComponent && (label.toLowerCase().includes('date') || label.toLowerCase().includes('birth'))) {
+                enhancedLabel = `${label} - ${dateComponent}`;
+            }
+        }
 
         const surrounding = (() => {
             const p = el.closest('div, form, section') as HTMLElement | null;
@@ -192,7 +223,7 @@ function extractFields(): Field[] {
         fields.push({
             name: (el as HTMLInputElement).name || undefined,
             id: el.id || undefined,
-            label: label ? cleanLabelText(label) : undefined,
+            label: enhancedLabel ? cleanLabelText(enhancedLabel) : undefined,
             placeholder: placeholder || undefined,
             type,
             xpath: xpathForElement(el),
@@ -208,6 +239,43 @@ function fillSelect(select: HTMLSelectElement, desiredValue: string): boolean {
     const options = Array.from(select.options);
 
     console.log(`Filling select for value: "${desiredValue}"`);
+
+    // Special handling for month names
+    const monthMap: Record<string, string[]> = {
+        'jan': ['1', '01', 'january', 'jan'],
+        'feb': ['2', '02', 'february', 'feb'],
+        'mar': ['3', '03', 'march', 'mar'],
+        'apr': ['4', '04', 'april', 'apr'],
+        'may': ['5', '05', 'may'],
+        'jun': ['6', '06', 'june', 'jun'],
+        'jul': ['7', '07', 'july', 'jul'],
+        'aug': ['8', '08', 'august', 'aug'],
+        'sep': ['9', '09', 'september', 'sep'],
+        'oct': ['10', 'october', 'oct'],
+        'nov': ['11', 'november', 'nov'],
+        'dec': ['12', 'december', 'dec']
+    };
+
+    // Check if this is a month value
+    const monthKey = Object.keys(monthMap).find(key => 
+        monthMap[key].includes(valueLower)
+    );
+    
+    if (monthKey) {
+        const monthVariants = monthMap[monthKey];
+        for (const variant of monthVariants) {
+            const match = options.find(opt => 
+                opt.value.toLowerCase() === variant || 
+                opt.textContent?.toLowerCase().trim() === variant
+            );
+            if (match) {
+                console.log(`Matched month: "${match.textContent}" (value: "${match.value}")`);
+                select.value = match.value;
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+                return true;
+            }
+        }
+    }
 
     // 1) Try exact value match (case-insensitive)
     let match = options.find(
