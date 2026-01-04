@@ -6,6 +6,8 @@ export type Field = {
     type?: string;
     xpath?: string;
     surroundingText?: string;
+    filledByAI?: boolean;
+    filledValue?: string;
 };
 
 export type SemanticLabel = 

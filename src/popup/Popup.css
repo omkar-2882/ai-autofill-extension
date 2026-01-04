@@ -97,12 +97,45 @@
 }
 
 .field-item {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
     width: 100%;
     padding: 6px;
     border: 1px solid transparent;
     border-radius: 4px;
     background-color: #275170;
     color: #FFD7B2;
+}
+
+.label-info {
+    /* width: 80%; */
+    word-wrap: break-word;
+    padding-right: 6px;
+}
+
+.ai-label {
+    display: flex;
+    place-items: center;
+    align-self: flex-start;
+    margin-top: 6px;
+    background-color: #FFD7B2;
+    color: #1a2a36;
+    padding: 0px 10px;
+    border-radius: 4px;
+    font-size: small;
+    font-weight: bold;
+    border-radius: 50px;
+    gap: 5px;
+}
+
+.ai-label-text {
+    margin-top: 1px;
+}
+
+.ai-label-icon{
+    fill: currentColor
 }
 
 .no-fields-info {
