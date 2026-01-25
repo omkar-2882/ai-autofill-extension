@@ -7,6 +7,7 @@ interface ProfileSetupProps {
 }
 
 export default function ProfileSetup({ onProfileSaved }: ProfileSetupProps) {
+
     const [profile, setProfile] = useState<UserProfile>({
         title: '', firstName: '', middleInitial: '', lastName: '', fullName: '',
         company: '', position: '', addressLine1: '', addressLine2: '', city: '',
@@ -14,7 +15,7 @@ export default function ProfileSetup({ onProfileSaved }: ProfileSetupProps) {
         fax: '', email: '', website: '', userId: '', password: '', creditCardType: '',
         creditCardNumber: '', cardCvv: '', cardUserName: '', cardExpiryMonth: '',
         cardExpiryYear: '', cardIssuingBank: '', cardCustomerServicePhone: '',
-        sex: '', ssn: '', driverLicense: '', income: '', age: '', dateOfBirthMonth: '',
+        sex: '', ssn: '', driverLicense: '', age: '', dateOfBirthMonth: '',
         dateOfBirthDay: '', dateOfBirthYear: '', birthPlace: '',
         linkedinUrl: '', portfolioUrl: '', githubUrl: '', resumeUrl: '',
         currentSalary: '', expectedSalary: '', yearsExperience: '', noticePeriod: '',
@@ -193,10 +194,10 @@ export default function ProfileSetup({ onProfileSaved }: ProfileSetupProps) {
                     <input value={profile.driverLicense} onChange={e => updateField('driverLicense', e.target.value)} />
                 </div>
 
-                <div className="field-group">
+                {/* <div className="field-group">
                     <label>Income:</label>
                     <input value={profile.income} onChange={e => updateField('income', e.target.value)} />
-                </div>
+                </div> */}
 
                 <div className="field-group">
                     <label>Age:</label>

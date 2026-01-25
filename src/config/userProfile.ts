@@ -31,7 +31,7 @@ export const userProfile = {
     sex: 'Male',
     ssn: '123-45-6789',
     driverLicense: 'DL-123456',
-    income: '10,00,000',
+    // income: '10,00,000',
     age: '22',
     dateOfBirthMonth: 'Jan',
     dateOfBirthDay: '15',

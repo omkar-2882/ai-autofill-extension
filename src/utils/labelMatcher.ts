@@ -40,7 +40,8 @@ export function semanticKeyFromLabel(label: string | undefined): SemanticLabel |
     if (l === 'sex') return 'sex';
     if (l.includes('social security')) return 'ssn';
     if (l.includes('driver license')) return 'driver_license';
-    if (l.includes('income')) return 'income';
+    if (l === "income" || (l.includes('current') && l.includes('salary'))) return 'current_salary';
+    if (l.includes('expected') && l.includes('salary')) return 'expected_salary';
     if (l === 'age') return 'age';
     if (l.includes('date of birth - month') || (l.includes('date of birth') && l.includes('month'))) return 'date_of_birth_month';
     if (l.includes('date of birth - day') || (l.includes('date of birth') && l.includes('day'))) return 'date_of_birth_day';

@@ -31,7 +31,7 @@ export type UserProfile = {
     sex: string;
     ssn: string;
     driverLicense: string;
-    income: string;
+    // income: string;
     age: string;
     dateOfBirthMonth: string;
     dateOfBirthDay: string;
