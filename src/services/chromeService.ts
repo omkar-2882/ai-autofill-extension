@@ -19,11 +19,32 @@ export async function fetchFieldsFromActiveTab(): Promise<Field[] | null> {
     }
 
     return new Promise((resolve) => {
-        chrome.tabs.sendMessage(tab.id!, { type: 'GET_FIELDS' }, (response) => {
+        chrome.tabs.sendMessage(tab.id!, { type: 'GET_FIELDS' }, async (response) => {
             if (chrome.runtime.lastError) {
                 console.error('Message sending failed:', chrome.runtime.lastError.message);
-                console.log('Try navigating to a regular webpage like google.com');
-                resolve(null);
+                
+                // Try to inject content script and retry
+                try {
+                    await chrome.scripting.executeScript({
+                        target: { tabId: tab.id! },
+                        files: ['content-script/content.js']
+                    });
+                    
+                    // Retry after injection
+                    setTimeout(() => {
+                        chrome.tabs.sendMessage(tab.id!, { type: 'GET_FIELDS' }, (retryResponse) => {
+                            if (chrome.runtime.lastError) {
+                                console.log('Retry failed. Try refreshing the page.');
+                                resolve(null);
+                            } else {
+                                resolve(retryResponse?.fields || null);
+                            }
+                        });
+                    }, 100);
+                } catch (e) {
+                    console.log('Content script injection failed. Try refreshing the page.');
+                    resolve(null);
+                }
                 return;
             }
 

@@ -35,8 +35,15 @@ export default function Popup() {
     }
 
     async function autofillFromProfile() {
+        if (!fields) return;
+        
         setLoading(true);
-        if (!fields || !userProfile) return;
+        await performAutofill(fields);
+        setLoading(false);
+    }
+
+    async function performAutofill(fieldsToFill: Field[]) {
+        if (!userProfile) return;
 
         const domain = await getCurrentDomain();
         const siteMemory = await getSiteMemory(domain);
@@ -44,7 +51,7 @@ export default function Popup() {
         const fillInstructions: { xpath: string; value: string }[] = [];
         const unknownFieldsForModel: FieldForModel[] = [];
 
-        fields.forEach((f, index) => {
+        fieldsToFill.forEach((f, index) => {
             if (!f.xpath) return;
 
             // 1) Rule-based mapping (highest priority)
@@ -107,7 +114,7 @@ export default function Popup() {
                 console.log(`modelResults:`, modelResults);
 
                 for (const result of modelResults) {
-                    const originalField = fields[result.index];
+                    const originalField = fieldsToFill[result.index];
                     if (!originalField) continue;
 
                     // Save to memory
@@ -141,7 +148,6 @@ export default function Popup() {
         }
 
         await sendFillInstructions(fillInstructions);
-        setLoading(false);
     }
 
     useEffect(() => {
@@ -227,7 +233,9 @@ export default function Popup() {
             <div className="actions-container">
                 <div className="button-container">
                     <button onClick={handleFetchFields}><span className='btn-text'>Detect Fields</span></button>
-                    <button onClick={autofillFromProfile} disabled={!userProfile}><span className='btn-text'>Autofill</span></button>
+                    {fields && fields.length > 0 && (
+                        <button onClick={autofillFromProfile} disabled={!userProfile}><span className='btn-text'>Autofill</span></button>
+                    )}
                 </div>
             </div>
         </div>
