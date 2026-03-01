@@ -6,6 +6,7 @@ import { SEMANTIC_LABELS, semanticToProfileKey } from '../config/semanticMapping
 import { semanticKeyFromLabel } from '../utils/labelMatcher';
 import { classifyUnknownFieldsWithGemini } from '../services/geminiService';
 import { fetchFieldsFromActiveTab, sendFillInstructions } from '../services/chromeService';
+import { getCurrentDomain, getSiteMemory, makeFieldKey, saveFieldMemory, shouldUseMemory } from '../services/memoryService';
 import { SyncLoader } from 'react-spinners';
 import './Popup.css';
 
@@ -37,13 +38,16 @@ export default function Popup() {
         setLoading(true);
         if (!fields || !userProfile) return;
 
-        // 1) Rule-based mapping
+        const domain = await getCurrentDomain();
+        const siteMemory = await getSiteMemory(domain);
+
         const fillInstructions: { xpath: string; value: string }[] = [];
         const unknownFieldsForModel: FieldForModel[] = [];
 
         fields.forEach((f, index) => {
             if (!f.xpath) return;
 
+            // 1) Rule-based mapping (highest priority)
             const semanticLabel = semanticKeyFromLabel(f.label);
             if (semanticLabel) {
                 const profileKey = semanticToProfileKey[semanticLabel];
@@ -63,6 +67,29 @@ export default function Popup() {
                 }
             }
 
+            // 2) Memory lookup
+            const fieldKey = makeFieldKey(f);
+            const memoryEntry = siteMemory[fieldKey];
+            if (memoryEntry && shouldUseMemory(memoryEntry)) {
+                const profileKey = semanticToProfileKey[memoryEntry.semantic];
+                if (profileKey && userProfile[profileKey]) {
+                    fillInstructions.push({ xpath: f.xpath, value: String(userProfile[profileKey]) });
+                    console.log(`🧠 Used memory: ${f.label} -> ${memoryEntry.semantic}`);
+                    setFields((prev) => {
+                        if (!prev) return prev;
+                        const updated = [...prev];
+                        updated[index] = {
+                            ...updated[index],
+                            filledByAI: false,
+                            filledValue: String(userProfile[profileKey])
+                        };
+                        return updated;
+                    });
+                    return;
+                }
+            }
+
+            // 3) Add to AI classification queue
             unknownFieldsForModel.push({
                 index, label: f.label, placeholder: f.placeholder,
                 type: f.type, surroundingText: f.surroundingText
@@ -72,18 +99,25 @@ export default function Popup() {
         console.log(`fillInstructions:`, fillInstructions);
         console.log(`unknownFieldsForModel:`, unknownFieldsForModel);
 
-        // 2) AI classification for unknown fields
-        try {
-            const modelResults = await classifyUnknownFieldsWithGemini(unknownFieldsForModel);
+        // 4) AI classification and memory saving
+        if (unknownFieldsForModel.length > 0) {
+            try {
+                const modelResults = await classifyUnknownFieldsWithGemini(unknownFieldsForModel);
 
-            console.log(`modelResults:`, modelResults);
+                console.log(`modelResults:`, modelResults);
 
-            modelResults.forEach((r) => {
-                if (r.confidence >= 0.6 && SEMANTIC_LABELS.includes(r.semantic)) {
-                    const profileKey = semanticToProfileKey[r.semantic];
-                    if (profileKey && userProfile[profileKey]) {
-                        const originalField = fields[r.index];
-                        if (originalField?.xpath) {
+                for (const result of modelResults) {
+                    const originalField = fields[result.index];
+                    if (!originalField) continue;
+
+                    // Save to memory
+                    const fieldKey = makeFieldKey(originalField);
+                    await saveFieldMemory(domain, fieldKey, result.semantic, result.confidence, 'ai');
+
+                    // Use for autofill if confidence is high enough
+                    if (result.confidence >= 0.6 && SEMANTIC_LABELS.includes(result.semantic)) {
+                        const profileKey = semanticToProfileKey[result.semantic];
+                        if (profileKey && userProfile[profileKey] && originalField.xpath) {
                             fillInstructions.push({
                                 xpath: originalField.xpath,
                                 value: String(userProfile[profileKey])
@@ -91,8 +125,8 @@ export default function Popup() {
                             setFields((prev) => {
                                 if (!prev) return prev;
                                 const updated = [...prev];
-                                updated[r.index] = {
-                                    ...updated[r.index],
+                                updated[result.index] = {
+                                    ...updated[result.index],
                                     filledByAI: true,
                                     filledValue: String(userProfile[profileKey])
                                 };
@@ -101,9 +135,9 @@ export default function Popup() {
                         }
                     }
                 }
-            });
-        } catch (e) {
-            console.error('AI classification failed:', e);
+            } catch (e) {
+                console.error('AI classification failed:', e);
+            }
         }
 
         await sendFillInstructions(fillInstructions);
@@ -160,7 +194,7 @@ export default function Popup() {
                             <div className="label-info">
                                 <div><strong>Label:</strong> {f.label || '-'}</div>
                                 <div><strong>Type:</strong> {f.type || '-'}</div>
-                                <div><strong>Filled Value:</strong> {f.filledValue || '-'}</div>                                
+                                <div><strong>Filled Value:</strong> {f.filledValue || '-'}</div>
                             </div>
 
                             {f.filledByAI &&

@@ -11,7 +11,7 @@ export function semanticKeyFromLabel(label: string | undefined): SemanticLabel |
     if (l.includes('last name')) return 'last_name';
     if (l === 'full name') return 'full_name';
     if (l === 'company') return 'company';
-    if (l === 'position') return 'position';
+    if (l === 'position' || l.includes('job title') || l.includes('search job title')) return 'position';
     
     // Handle address fields more specifically
     if (l.includes('street address city')) return 'address_line_1'; // For the mixed label

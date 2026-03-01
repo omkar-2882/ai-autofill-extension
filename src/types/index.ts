@@ -37,3 +37,19 @@ export type ModelResult = {
     semantic: SemanticLabel;
     confidence: number;
 };
+
+// Per-site learning types
+export type FieldMemoryEntry = {
+    semantic: SemanticLabel;
+    confidence: number;
+    source: 'ai' | 'rule' | 'user';
+    updatedAt: number;
+};
+
+export type SiteMemory = {
+    [fieldKey: string]: FieldMemoryEntry;
+};
+
+export type MemoryStore = {
+    [domain: string]: SiteMemory;
+};
