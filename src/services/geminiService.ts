@@ -1,13 +1,20 @@
 import { GoogleGenAI } from "@google/genai";
 import type { FieldForModel, ModelResult } from '../types';
 import { SEMANTIC_LABELS } from '../config/semanticMapping';
-
-const ai = new GoogleGenAI({
-    apiKey: import.meta.env.VITE_GOOGLE_API_KEY || ''
-});
+import { getApiKey } from './storageService';
 
 export async function classifyUnknownFieldsWithGemini(fields: FieldForModel[]): Promise<ModelResult[]> {
     if (fields.length === 0) return [];
+
+    const apiKey = await getApiKey();
+    if (!apiKey) {
+        console.log('No API key provided, skipping AI classification');
+        return [];
+    }
+
+    const ai = new GoogleGenAI({
+        apiKey: apiKey
+    });
 
     const systemPrompt = `You are a helper that classifies web form fields into semantic categories from a fixed list.
 

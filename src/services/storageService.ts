@@ -60,3 +60,12 @@ export async function getUserProfile(): Promise<UserProfile | null> {
     const result = await chrome.storage.local.get(['userProfile']);
     return result.userProfile as UserProfile || null;
 }
+
+export async function saveApiKey(apiKey: string): Promise<void> {
+    await chrome.storage.local.set({ geminiApiKey: apiKey });
+}
+
+export async function getApiKey(): Promise<string | null> {
+    const result = await chrome.storage.local.get(['geminiApiKey']);
+    return (result.geminiApiKey as string) || null;
+}

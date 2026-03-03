@@ -2,12 +2,19 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 12px;
     width: 400px;
     background-color: #1A2A36;
     color: #B9E1FF;
     font-family: Arial, sans-serif;
     /* text-align: center; */
+}
+
+.popup-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 16px;
+    width: 100%;
 }
 
 .popup-container .heading-text {
@@ -134,7 +141,7 @@
     margin-top: 1px;
 }
 
-.ai-label-icon{
+.ai-label-icon {
     fill: currentColor
 }
 
@@ -186,4 +193,89 @@
 .button-container button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+.api-key-setup {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px 0;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.input-group label {
+    font-weight: bold;
+    color: #FFD7B2;
+}
+
+.api-key-input {
+    padding: 8px 12px;
+    border: 1px solid #283C4A;
+    border-radius: 4px;
+    background-color: #283C4A;
+    color: #B9E1FF;
+    font-size: 14px;
+}
+
+.api-key-input:focus {
+    outline: none;
+    border-color: #FFD7B2;
+}
+
+.api-key-info {
+    font-size: 12px;
+    color: #B9E1FF;
+    line-height: 1.4;
+}
+
+.api-key-info a {
+    color: #FFD7B2;
+    text-decoration: none;
+}
+
+.api-key-info a:hover {
+    text-decoration: underline;
+}
+
+.button-group {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.button-group button {
+    background-color: #FFD7B2;
+    color: #1A2A36;
+    border: 1px solid transparent;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    outline: none;
+    font-weight: bold;
+}
+
+.skip-button {
+    background-color: transparent !important;
+    color: #B9E1FF !important;
+    border: 1px solid #B9E1FF !important;
+}
+
+.button-group button:hover:not(:disabled) {
+    opacity: 0.7;
+}
+
+.button-group button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.error-message {
+    color: #ff6b6b;
+    font-size: 12px;
+    margin-top: 4px;
 }
