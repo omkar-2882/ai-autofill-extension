@@ -19,13 +19,45 @@
     width: 100%;
 }
 
-.heading-text {
-    color: #FFD7B2;
+.heading-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
     margin-bottom: 20px;
     background-color: #283C4A;
+    padding: 8px 16px;
+}
+
+.heading-container .heading-text {
+    color: #FFD7B2;
+    /* width: 100%; */
+    /* text-align: center; */
+}
+
+.profileInfo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: row;
+    gap: 5px;
+    width: 36%;
+    font-size: 14px;
+}
+
+.profile-dropdown {
+    background-color: #B9E1FF;
+    color: #275170;
+    border: none;
+    padding: 6px;
+    border-radius: 4px;
+    outline: none;
     width: 100%;
-    padding: 8px 0;
-    text-align: center;
+}
+
+.profile-dropdown option:focus-within {
+    background-color: #FFD7B2;
 }
 
 .sub-heading-text {

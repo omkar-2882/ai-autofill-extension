@@ -56,9 +56,9 @@ export async function saveUserProfile(profile: UserProfile): Promise<void> {
     await chrome.storage.local.set({ userProfile: profile });
 }
 
-export async function getUserProfile(): Promise<UserProfile | null> {
+export async function getUserProfile(): Promise<UserProfile & { id: string } | null> {
     const result = await chrome.storage.local.get(['userProfile']);
-    return result.userProfile as UserProfile || null;
+    return result.userProfile as UserProfile & { id: string } || null;
 }
 
 export async function saveApiKey(apiKey: string): Promise<void> {
@@ -68,4 +68,28 @@ export async function saveApiKey(apiKey: string): Promise<void> {
 export async function getApiKey(): Promise<string | null> {
     const result = await chrome.storage.local.get(['geminiApiKey']);
     return (result.geminiApiKey as string) || null;
+}
+
+export async function getAllProfiles(): Promise<(UserProfile & { id: string })[]> {
+    const result = await chrome.storage.local.get(['allProfiles']);
+    return Array.isArray(result.allProfiles) ? result.allProfiles : [];
+}
+
+export async function saveProfile(profile: UserProfile & { id: string }): Promise<void> {
+    const profiles = await getAllProfiles();
+    const existingIndex = profiles.findIndex(p => p.id === profile.id);
+    
+    if (existingIndex >= 0) {
+        profiles[existingIndex] = profile;
+    } else {
+        profiles.push(profile);
+    }
+    
+    await chrome.storage.local.set({ allProfiles: profiles });
+}
+
+export async function deleteProfile(profileId: string): Promise<void> {
+    const profiles = await getAllProfiles();
+    const filteredProfiles = profiles.filter(p => p.id !== profileId);
+    await chrome.storage.local.set({ allProfiles: filteredProfiles });
 }
