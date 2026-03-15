@@ -1,73 +1,121 @@
-# React + TypeScript + Vite
+# AI Autofill Chrome Extension
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An AI-powered Chrome extension that automatically detects and fills web form fields using a combination of rule-based logic and generative AI.
 
-Currently, two official plugins are available:
+The extension analyzes form fields on web pages and autofills them using stored user profile data. When a field cannot be identified using predefined rules, it falls back to Gemini AI to understand the field semantics and fill the correct information.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+* Automatic form field detection
 
-## Expanding the ESLint configuration
+* Rule-based autofill for common fields
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+* AI-powered field understanding using Gemini
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+* Per-site learning memory for faster future autofill
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+* User profile storage for personal data
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+* Multiple user profiles support (Work / Personal / Custom)
+
+* Bring-your-own Gemini API key (stored locally)
+
+---
+
+## How It Works
+
+1. The extension scans the webpage for input fields.
+2. A rule engine tries to match fields such as:
+
+   * first name
+   * last name
+   * email
+   * phone
+3. If a rule match is found, the field is filled immediately.
+4. If the rule engine fails, the extension calls Gemini AI to classify the field.
+5. The classification is cached in site memory for future use.
+6. The next time the same site appears, autofill happens instantly without AI calls.
+
+---
+
+## Architecture
+
 ```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+User opens form
+        ↓
+Content script scans DOM
+        ↓
+Rule engine attempts autofill
+        ↓
+If rule fails → Gemini AI classification
+        ↓
+Store mapping in site memory
+        ↓
+Future visits use cached mapping
 ```
+---
+
+## Tech Stack
+
+React  
+TypeScript  
+Vite  
+Chrome Extensions API (Manifest V3)  
+Gemini API (Google Generative AI)
+
+---
+
+## Installation
+
+Clone the repository
+
+git clone https://github.com/ai-autofill-extension.git
+
+Install dependencies
+
+npm install
+
+Build the extension
+
+npm run build
+
+Load extension in Chrome
+
+1. Open Chrome
+2. Go to chrome://extensions
+3. Enable **Developer Mode**
+4. Click **Load Unpacked**
+5. Select the `dist` folder
+
+---
+
+## Setup Gemini API Key
+
+This extension uses a **Bring Your Own API Key** model.
+
+1. Go to Google AI Studio
+2. Generate a Gemini API key
+3. Open the extension popup
+4. Enter your API key
+
+The key is stored locally in the browser using `chrome.storage.local`.
+
+---
+
+## Future Improvements
+
+* Resume parsing for autofill  
+* Smart learning from user corrections  
+* Advanced field context detection  
+
+---
+
+## Use Cases
+
+* Job applications
+* Registration forms
+* Checkout forms
+* Profile forms
+
