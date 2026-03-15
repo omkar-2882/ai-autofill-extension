@@ -401,10 +401,16 @@
     font-size: 15px;
 }
 
-.profile-email {
+
+.profile-email,
+.profile-user-name {
     font-size: 12px;
     color: #B9E1FF;
-    margin-bottom: 8px;
+}
+
+.profile-user-name {
+    font-size: 14px;
+    font-weight: bold;
 }
 
 .profile-actions {

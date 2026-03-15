@@ -3,6 +3,8 @@ import {
   saveUserProfile,
   saveProfile,
   type UserProfile,
+  getAllProfiles,
+  getUserProfile,
 } from "../services/storageService";
 import "./ProfileSetup.css";
 
@@ -18,6 +20,7 @@ export default function ProfileSetup({
   editingProfile,
 }: ProfileSetupProps) {
   const [profile, setProfile] = useState<UserProfile>({
+    profileName: "",
     title: "",
     firstName: "",
     middleInitial: "",
@@ -69,15 +72,16 @@ export default function ProfileSetup({
     comments: "",
   });
 
+  const [errorMessage, setErrorMessage] = useState("");
+
   useEffect(() => {
     if (editingProfile) {
       setProfile(editingProfile);
+    } else {
+      getUserProfile().then((savedProfile) => {
+        if (savedProfile) setProfile(savedProfile);
+      });
     }
-    // else {
-    //   getUserProfile().then((savedProfile) => {
-    //     if (savedProfile) setProfile(savedProfile);
-    //   });
-    // }
   }, [editingProfile]);
 
   const handleSave = async () => {
@@ -96,13 +100,35 @@ export default function ProfileSetup({
   };
 
   const updateField = (field: keyof UserProfile, value: string) => {
+    if (field === "profileName") {
+      getAllProfiles().then((profiles) => {
+        const nameExists = profiles.some(
+          (p) => p.profileName === value && p.id !== editingProfile?.id,
+        );
+        if (nameExists) {
+          setErrorMessage("A profile with this name already exists.");
+        } else {
+          setErrorMessage("");
+        }
+      });
+    }
     setProfile((prev) => ({ ...prev, [field]: value }));
   };
 
   return (
     <>
-      {" "}
       <div className="fields-container">
+        <div className="field-group">
+          <label>Profile Name:</label>
+          <input
+            value={profile.profileName}
+            onChange={(e) => updateField("profileName", e.target.value)}
+          />
+          <div className="error-message">
+            <span>{errorMessage}</span>
+          </div>
+        </div>
+
         <div className="field-group">
           <label>Title:</label>
           <input

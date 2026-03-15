@@ -17,6 +17,17 @@
     align-items: center;
 }
 
+.dropdown-header .user-icon{
+    width: 20px;
+    min-width: 20px;
+}
+
+.dropdown-label {
+    max-height: 21px;
+    overflow: hidden;
+    padding: 0 5px;
+}
+
 .arrow {
     transition: transform 0.2s ease;
 }

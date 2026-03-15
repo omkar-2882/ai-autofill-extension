@@ -48,7 +48,7 @@ export default function Popup() {
   const [profiles, setProfiles] = useState<(UserProfile & { id: string })[]>(
     [],
   );
-  const [editingProfileId, setEditingProfileId] = useState<string | null>(null); // TODO: Use for editing specific profiles
+  const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function loadProfiles() {
@@ -479,9 +479,7 @@ export default function Popup() {
                 {profiles.map((profile) => (
                   <div key={profile.id} className="profile-card">
                     <div className="profile-card-header">
-                      <div className="profile-name">
-                        {profile.firstName} {profile.lastName}
-                      </div>
+                      <div className="profile-name">{profile.profileName}</div>
                       <div className="profile-actions">
                         <EditIcon
                           onClick={() => handleEditProfile(profile.id)}
@@ -493,6 +491,7 @@ export default function Popup() {
                         />
                       </div>
                     </div>
+                      <div className="profile-user-name">{profile.firstName} {profile.lastName}</div>
                     <div className="profile-email">{profile.email}</div>
                   </div>
                 ))}

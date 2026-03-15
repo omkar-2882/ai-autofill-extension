@@ -1,4 +1,5 @@
 export type UserProfile = {
+    profileName: string;
     title: string;
     firstName: string;
     middleInitial: string;

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import "./CustomDropdown.css";
 import type { UserProfile } from "../services/storageService";
+import UserIcon from "../assets/user-icon.svg?react";
 
 type OptionType = {
   value: string;
@@ -47,7 +48,7 @@ export default function CustomDropdown({
 
   useEffect(() => {
     if (userProfile) {
-      setSelected({ value: userProfile.id, label: userProfile.firstName });
+      setSelected({ value: userProfile.id, label: userProfile.profileName });
     }
   }, [userProfile]);
 
@@ -57,7 +58,8 @@ export default function CustomDropdown({
         className="dropdown-header"
         onClick={() => setIsOpen((prev) => !prev)}
       >
-        {selected ? selected.label : placeholder}
+        <UserIcon className="user-icon" />
+        <span className="dropdown-label">{selected ? selected.label : placeholder}</span>
         <span className={`arrow ${isOpen ? "open" : ""}`}>▼</span>
       </div>
 
